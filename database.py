@@ -34,6 +34,22 @@ def add_task(task, deadline, priority):
     connection.close()
 
 
-create_database()
+# NEW FUNCTION
+def get_tasks():
+    connection = sqlite3.connect(DATABASE_NAME)
+    cursor = connection.cursor()
 
+    cursor.execute("""
+        SELECT task, deadline, priority, status
+        FROM tasks
+    """)
+
+    tasks = cursor.fetchall()
+
+    connection.close()
+
+    return tasks
+
+
+create_database()
 

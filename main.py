@@ -1,18 +1,27 @@
-from database import add_task
+from database import add_task, get_tasks
 import sys
+
 from PyQt6.QtWidgets import (
-    QApplication, QWidget, QLabel,
-    QLineEdit, QDateEdit, QComboBox,
-    QPushButton, QVBoxLayout QListWidget
+    QApplication,
+    QWidget,
+    QLabel,
+    QLineEdit,
+    QDateEdit,
+    QComboBox,
+    QPushButton,
+    QVBoxLayout,
+    QListWidget
 )
+
 from PyQt6.QtCore import QDate
+
 
 app = QApplication(sys.argv)
 
 # Main Window
 window = QWidget()
 window.setWindowTitle("To-Do App")
-window.resize(400, 300)
+window.resize(400, 400)
 
 # Widgets
 task_label = QLabel("Task:")
@@ -29,23 +38,37 @@ priority_input.addItems(["Low", "Medium", "High"])
 
 add_button = QPushButton("Add Task")
 
+# Task List
+task_list = QListWidget()
+
+
+def load_tasks():
+    task_list.clear()
+
+    tasks = get_tasks()
+
+    for task in tasks:
+        text = f"{task[0]} | {task[1]} | {task[2]} | {task[3]}"
+        task_list.addItem(text)
+
+
 # Function to save task
 def save_task():
     task = task_input.text()
     deadline = deadline_input.date().toString("yyyy-MM-dd")
     priority = priority_input.currentText()
 
-    # Don't save empty tasks
     if task.strip() == "":
         return
 
-    # Save task to database
     add_task(task, deadline, priority)
 
-    # Clear input field after saving
     task_input.clear()
 
-# Connect button to function
+    load_tasks()
+
+
+# Connect button
 add_button.clicked.connect(save_task)
 
 # Layout
@@ -62,7 +85,13 @@ layout.addWidget(priority_input)
 
 layout.addWidget(add_button)
 
+layout.addWidget(QLabel("Tasks"))
+layout.addWidget(task_list)
+
 window.setLayout(layout)
+
+# Load existing tasks
+load_tasks()
 
 # Show window
 window.show()
