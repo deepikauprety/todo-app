@@ -3,7 +3,7 @@ import sys
 from PyQt6.QtWidgets import (
     QApplication, QWidget, QLabel,
     QLineEdit, QDateEdit, QComboBox,
-    QPushButton, QVBoxLayout
+    QPushButton, QVBoxLayout QListWidget
 )
 from PyQt6.QtCore import QDate
 
