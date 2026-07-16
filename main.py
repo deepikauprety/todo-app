@@ -10,7 +10,8 @@ from PyQt6.QtWidgets import (
     QComboBox,
     QPushButton,
     QVBoxLayout,
-    QListWidget
+    QListWidget,
+    QMessageBox
 )
 
 from PyQt6.QtCore import QDate
@@ -26,6 +27,7 @@ window.resize(400, 400)
 # Widgets
 task_label = QLabel("Task:")
 task_input = QLineEdit()
+task_input.setPlaceholderText("Enter your task")
 
 deadline_label = QLabel("Deadline:")
 deadline_input = QDateEdit()
@@ -54,18 +56,26 @@ def load_tasks():
 
 # Function to save task
 def save_task():
-    task = task_input.text()
+    task = task_input.text().strip()
     deadline = deadline_input.date().toString("yyyy-MM-dd")
     priority = priority_input.currentText()
 
-    if task.strip() == "":
+    # Validate input
+    if not task:
+        QMessageBox.warning(window, "Input Error", "Task cannot be empty.")
         return
 
+    # Save task
     add_task(task, deadline, priority)
 
+    # Clear input field
     task_input.clear()
 
+    # Refresh task list
     load_tasks()
+
+    # Success message
+    QMessageBox.information(window, "Success", "Task added successfully!")
 
 
 # Connect button
