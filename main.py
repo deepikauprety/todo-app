@@ -16,15 +16,16 @@ from PyQt6.QtWidgets import (
 
 from PyQt6.QtCore import QDate
 
-
 app = QApplication(sys.argv)
 
-# Main Window
+# ---------------- Main Window ---------------- #
+
 window = QWidget()
 window.setWindowTitle("To-Do App")
 window.resize(400, 400)
 
-# Widgets
+# ---------------- Input Widgets ---------------- #
+
 task_label = QLabel("Task:")
 task_input = QLineEdit()
 task_input.setPlaceholderText("Enter your task")
@@ -40,48 +41,67 @@ priority_input.addItems(["Low", "Medium", "High"])
 
 add_button = QPushButton("Add Task")
 
-# Task List
+# ---------------- Task List ---------------- #
+
 task_list = QListWidget()
 
 
 def load_tasks():
+    """Load all tasks from the database."""
     task_list.clear()
 
     tasks = get_tasks()
 
     for task in tasks:
-        text = f"{task[0]} | {task[1]} | {task[2]} | {task[3]}"
-        task_list.addItem(text)
+        task_text = f"{task[0]} | {task[1]} | {task[2]} | {task[3]}"
+        task_list.addItem(task_text)
 
 
-# Function to save task
+def clear_inputs():
+    """Reset all input fields."""
+    task_input.clear()
+    deadline_input.setDate(QDate.currentDate())
+    priority_input.setCurrentIndex(0)
+
+
 def save_task():
+    """Validate and save a new task."""
     task = task_input.text().strip()
     deadline = deadline_input.date().toString("yyyy-MM-dd")
     priority = priority_input.currentText()
 
     # Validate input
     if not task:
-        QMessageBox.warning(window, "Input Error", "Task cannot be empty.")
+        QMessageBox.warning(
+            window,
+            "Input Error",
+            "Task cannot be empty."
+        )
         return
 
-    # Save task
+    # Save task to database
     add_task(task, deadline, priority)
 
-    # Clear input field
-    task_input.clear()
-
-    # Refresh task list
+    # Refresh UI
+    clear_inputs()
     load_tasks()
 
-    # Success message
-    QMessageBox.information(window, "Success", "Task added successfully!")
+    QMessageBox.information(
+        window,
+        "Success",
+        "Task added successfully!"
+    )
 
 
-# Connect button
+# ---------------- Signals ---------------- #
+
 add_button.clicked.connect(save_task)
 
-# Layout
+# Press Enter to add task
+task_input.returnPressed.connect(save_task)
+
+# ---------------- Layout ---------------- #
+
 layout = QVBoxLayout()
 
 layout.addWidget(task_label)
@@ -95,16 +115,15 @@ layout.addWidget(priority_input)
 
 layout.addWidget(add_button)
 
-layout.addWidget(QLabel("Tasks"))
+layout.addWidget(QLabel("Task List"))
 layout.addWidget(task_list)
 
 window.setLayout(layout)
 
-# Load existing tasks
+# ---------------- Start Application ---------------- #
+
 load_tasks()
 
-# Show window
 window.show()
 
-# Run application
 sys.exit(app.exec())
