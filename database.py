@@ -34,7 +34,6 @@ def add_task(task, deadline, priority):
     connection.close()
 
 
-# NEW FUNCTION
 def get_tasks():
     connection = sqlite3.connect(DATABASE_NAME)
     cursor = connection.cursor()
@@ -42,6 +41,7 @@ def get_tasks():
     cursor.execute("""
         SELECT task, deadline, priority, status
         FROM tasks
+        ORDER BY id DESC
     """)
 
     tasks = cursor.fetchall()
