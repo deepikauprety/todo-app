@@ -45,6 +45,9 @@ add_button = QPushButton("Add Task")
 
 task_list = QListWidget()
 
+# Shows the total number of tasks
+task_count_label = QLabel("Total Tasks: 0")
+
 
 def load_tasks():
     """Load all tasks from the database."""
@@ -55,6 +58,8 @@ def load_tasks():
     for task in tasks:
         task_text = f"{task[0]} | {task[1]} | {task[2]} | {task[3]}"
         task_list.addItem(task_text)
+
+    task_count_label.setText(f"Total Tasks: {len(tasks)}")
 
 
 def clear_inputs():
@@ -116,6 +121,7 @@ layout.addWidget(priority_input)
 layout.addWidget(add_button)
 
 layout.addWidget(QLabel("Task List"))
+layout.addWidget(task_count_label)
 layout.addWidget(task_list)
 
 window.setLayout(layout)
